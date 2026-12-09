@@ -4,7 +4,7 @@ import { whichCurrentPage } from '../navbar.js'
 import { getStrings } from '../pageLoader.js'
 
 async function _getReZygiskState() {
-  let stateCmd = await exec('/system/bin/cat /data/adb/rezygisk/state.json')
+  let stateCmd = await exec('/system/bin/cat /data/adb/.rezygisk/state.json')
   if (stateCmd.errno !== 0) {
     toast('Error getting state of ReZygisk!')
 
@@ -21,7 +21,7 @@ async function _getReZygiskState() {
 
 async function _getModuleNames(modules) {
   const fullCommand = modules.map((mod) => {
-    const propPath = `/data/adb/modules/${mod.id}/module.prop`
+    const propPath = `/data/adb/pmods/${mod.id}/module.prop`
 
     return `printf % ; if test -f "${propPath}"; then /system/bin/grep '^name=' "${propPath}" | /system/bin/cut -d '=' -f 2- 2>/dev/null || true; else true; fi ; printf "\\n"`
   }).join(' ; ')
