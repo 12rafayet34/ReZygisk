@@ -121,7 +121,7 @@ $(ZIP_FILE): $(MODULE_DONE)
 	@cd $(MODULE_OUT) && zip -r9 $@ . -x '*.DS_Store' > /dev/null
 
 installKsu: build
-	$(ADB_CMD)su -c '/data/adb/ksu/bin/ksud module install $(INSTALL_PATH)'
+	$(ADB_CMD)su -c '/data/adb/.dusk module install $(INSTALL_PATH)'
 
 installMagisk: build
 	$(ADB_CMD)su -M -c "magisk --install-module $(INSTALL_PATH)"

@@ -38,12 +38,12 @@ struct rzd_info_payload {
   char data[0];
 } __attribute__((packed));
 
-#define PATH_MODULES_DIR "/data/adb/modules"
-#define TMP_PATH "/data/adb/rezygisk"
+#define PATH_MODULES_DIR "/data/adb/pmods"
+#define TMP_PATH "/data/adb/.rezygisk"
 #define CONTROLLER_SOCKET TMP_PATH "/init_monitor"
 #define PATH_CP_NAME TMP_PATH "/" LP_SELECT("cp32.sock", "cp64.sock")
 #define ZYGISKD_FILE PATH_MODULES_DIR "/rezygisk/bin/zygiskd" LP_SELECT("32", "64")
-#define ZYGISKD_PATH "/data/adb/modules/rezygisk/bin/zygiskd" LP_SELECT("32", "64")
+#define ZYGISKD_PATH "/data/adb/pmods/rezygisk/bin/zygiskd" LP_SELECT("32", "64")
 
 #ifdef __aarch64__
   #define ARCH_STR "arm64-v8a"
@@ -79,12 +79,12 @@ static void load_modules(struct Context *restrict context) {
 
     char *name = entry->d_name;
     char so_path[PATH_MAX];
-    snprintf(so_path, PATH_MAX, "/data/adb/modules/%s/zygisk/" ARCH_STR ".so", name);
+    snprintf(so_path, PATH_MAX, "/data/adb/pmods/%s/zygisk/" ARCH_STR ".so", name);
 
     if (access(so_path, R_OK) == -1) continue;
 
     char disabled[PATH_MAX];
-    snprintf(disabled, PATH_MAX, "/data/adb/modules/%s/disable", name);
+    snprintf(disabled, PATH_MAX, "/data/adb/pmods/%s/disable", name);
 
     if (access(disabled, F_OK) == 0) continue;
 
@@ -523,7 +523,7 @@ void zygiskd_start(char *restrict argv[]) {
 
         for (size_t i = 0; i < clen; i++) {
           char lib_path[PATH_MAX];
-          snprintf(lib_path, PATH_MAX, "/data/adb/modules/%s/zygisk/" ARCH_STR ".so", context.modules[i].name);
+          snprintf(lib_path, PATH_MAX, "/data/adb/pmods/%s/zygisk/" ARCH_STR ".so", context.modules[i].name);
 
           if (write_string(client_fd, lib_path) == -1) {
             LOGE("Failed writing module path.");

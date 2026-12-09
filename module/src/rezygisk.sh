@@ -7,7 +7,7 @@ set -e
 # INFO: This script is utilized so that when ReZygisk is disabled, it still can clean up its
 #         module.prop, making it not have traces of its old status.
 
-MODDIR=/data/adb/modules/rezygisk
+MODDIR=/data/adb/pmods/rezygisk
 
 # INFO: If no disable file is present, ignore
 if [ ! -f "$MODDIR/disable" ]; then

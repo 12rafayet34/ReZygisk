@@ -693,7 +693,7 @@ bool umount_root(struct root_impl impl) {
 
     bool should_unmount = false;
     if (strcmp(mount.source, source_name) == 0 || (impl.impl == Magisk && strcmp(mount.source, "worker") == 0)) should_unmount = true;
-    if (strncmp(mount.target, "/data/adb/modules", strlen("/data/adb/modules")) == 0) should_unmount = true;
+    if (strncmp(mount.target, "/data/adb/pmods", strlen("/data/adb/pmods")) == 0) should_unmount = true;
     if (strncmp(mount.root, "/adb/modules/", strlen("/adb/modules/")) == 0) should_unmount = true;
 
     if (!should_unmount) continue;
