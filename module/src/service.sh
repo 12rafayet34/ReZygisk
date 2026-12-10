@@ -7,7 +7,7 @@ DEBUG=@DEBUG@
 MODDIR=${0%/*}
 
 if [ "$ZYGISK_ENABLED" ]; then
-  sed -i "s|^description=|description=[❌ Disable Magisk's built-in Zygisk] |" "$MODDIR/module.prop"
+  sed -i "s|^description=|description=[❌ Disable Magisk's built-in hooking] |" "$MODDIR/module.prop"
 
   exit 0
 fi

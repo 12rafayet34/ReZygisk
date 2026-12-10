@@ -41,7 +41,7 @@
     },
     "modules": {
       "title": "Modules",
-      "notAvaliable": "No modules using Zygisk here.",
+      "notAvaliable": "No modules using KCore here.",
       "arch": "Architecture: "
     },
     "settings": {
