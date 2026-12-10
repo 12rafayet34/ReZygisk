@@ -3,17 +3,17 @@ import { exec, toast } from '../../kernelsu.js'
 import { whichCurrentPage } from '../navbar.js'
 import { getStrings } from '../pageLoader.js'
 
-async function _getReZygiskState() {
-  let stateCmd = await exec('/system/bin/cat /data/adb/.rezygisk/state.json')
+async function _getKCoreState() {
+  let stateCmd = await exec('/system/bin/cat /data/adb/.kcore/state.json')
   if (stateCmd.errno !== 0) {
-    toast('Error getting state of ReZygisk!')
+    toast('Error getting state of KCore!')
 
     return;
   }
 
   try {
-    const ReZygiskState = JSON.parse(stateCmd.stdout)
-    return ReZygiskState
+    const KCoreState = JSON.parse(stateCmd.stdout)
+    return KCoreState
   } catch {
     return null;
   }
@@ -37,12 +37,12 @@ async function _getModuleNames(modules) {
 }
 
 async function _updateDynamicElement() {
-  const ReZygiskState = await _getReZygiskState()
+  const KCoreState = await _getKCoreState()
   const all_modules = []
   const strings = await getStrings(whichCurrentPage())
 
-  if (ReZygiskState.rezygiskd) Object.keys(ReZygiskState.rezygiskd).forEach((daemon_bit) => {
-    const daemon = ReZygiskState.rezygiskd[daemon_bit]
+  if (KCoreState.rekcored) Object.keys(KCoreState.rekcored).forEach((daemon_bit) => {
+    const daemon = KCoreState.rekcored[daemon_bit]
 
     if (daemon.modules && daemon.modules.length > 0) {
       daemon.modules.forEach((module_id) => {

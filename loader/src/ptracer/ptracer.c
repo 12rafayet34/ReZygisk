@@ -11,7 +11,7 @@
 #include <elf.h>
 #include <unistd.h>
 
-#define LOG_TAG "zygisk-injector" LP_SELECT("32", "64")
+#define LOG_TAG "kc-injector" LP_SELECT("32", "64")
 
 #include "misc.h"
 #include "utils.h"
@@ -181,7 +181,7 @@ bool trace_zygote(int pid, bool tango_flag) {
   LOGD("Resolved __libc_init at %p (GOT slot %p)", (void *)libc_init_resolved, (void *)libc_init_got_slot);
 
   if (STOPPED_WITH(SIGSTOP, PTRACE_EVENT_STOP)) {
-    char *lib_path = "/data/adb/pmods/rezygisk/lib" LP_SELECT("", "64") "/libzygisk.so";
+    char *lib_path = "/data/adb/pmods/kcore/lib" LP_SELECT("", "64") "/libkc.so";
     if (!inject_on_main(pid, lib_path, libc_init_resolved, libc_init_got_slot, tango_flag)) {
       LOGE("failed to inject");
 

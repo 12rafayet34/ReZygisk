@@ -9,13 +9,13 @@
 
 __attribute__((visibility("default")))
 void entry(void *addr, size_t size, int tango_flag) {
-  LOGD("ReZygisk%s library injected, version %s", tango_flag ? " [TANGO]" : "", ZKSU_VERSION);
+  LOGD("KCore%s library injected, version %s", tango_flag ? " [TANGO]" : "", ZKSU_VERSION);
 
   start_addr = addr;
   block_size = size;
 
   struct stat self_stat;
-  if (stat("/data/adb/pmods/rezygisk/lib" LP_SELECT("", "64") "/libzygisk.so", &self_stat) != 0) {
+  if (stat("/data/adb/pmods/kcore/lib" LP_SELECT("", "64") "/libkc.so", &self_stat) != 0) {
     PLOGE("Failed to stat self library");
 
     return;
@@ -34,8 +34,8 @@ void entry(void *addr, size_t size, int tango_flag) {
     perform_ptrace_message_clear();
   }
 
-  if (!rezygiskd_zygote_injected()) {
-    LOGE("ReZygiskd is not running");
+  if (!rekcored_zygote_injected()) {
+    LOGE("KCored is not running");
 
     return;
   }

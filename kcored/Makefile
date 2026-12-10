@@ -3,7 +3,7 @@ include ../common.mk
 
 BUILD_DIR ?= $(ROOT_DIR)/build
 
-OBJ_ROOT = $(BUILD_DIR)/obj/$(BUILD_TYPE)/zygiskd
+OBJ_ROOT = $(BUILD_DIR)/obj/$(BUILD_TYPE)/kcored
 OBJ_DIR = $(OBJ_ROOT)/$(ARCH)
 
 ZKSU_VERSION ?= $(VER_NAME)
@@ -16,7 +16,7 @@ else
 	TYPE_LDFLAGS =
 endif
 
-ZYGISKD_CFLAGS = -D_GNU_SOURCE -std=c99 -Wpedantic -Wall -Wextra -Werror  \
+KCORED_CFLAGS = -D_GNU_SOURCE -std=c99 -Wpedantic -Wall -Wextra -Werror  \
 			 	 -Wformat -Wuninitialized -Wshadow -Wno-zero-length-array \
 			 	 -Wno-fixed-enum-extension -Wno-unknown-warning-option    \
 				 -Wno-c23-extensions -Wconversion                         \
@@ -27,10 +27,10 @@ ZYGISKD_CFLAGS = -D_GNU_SOURCE -std=c99 -Wpedantic -Wall -Wextra -Werror  \
 
 SRCS = src/root_impl/apatch.c src/root_impl/common.c        \
 	   src/root_impl/kernelsu.c src/root_impl/magisk.c      \
-	   src/companion.c src/main.c src/utils.c src/zygiskd.c
+	   src/companion.c src/main.c src/utils.c src/kcored.c
 
 OBJS = $(patsubst src/%.c,$(OBJ_DIR)/%.o,$(SRCS))
-BIN = $(OBJ_DIR)/zygiskd
+BIN = $(OBJ_DIR)/kcored
 INCLUDES = -Isrc -Isrc/root_impl
 
 .PHONY: all arch clean
@@ -46,11 +46,11 @@ all:
 arch: $(BIN)
 
 clean:
-	rm -rf $(BUILD_DIR)/obj/$(BUILD_TYPE)/zygiskd
+	rm -rf $(BUILD_DIR)/obj/$(BUILD_TYPE)/kcored
 
 $(OBJ_DIR)/%.o: src/%.c
 	@mkdir -p $(dir $@)
-	$(CC_ARCH) $(ZYGISKD_CFLAGS) $(TYPE_CFLAGS) $(INCLUDES) -c $< -o $@
+	$(CC_ARCH) $(KCORED_CFLAGS) $(TYPE_CFLAGS) $(INCLUDES) -c $< -o $@
 
 $(BIN): $(OBJS)
 	@mkdir -p $(dir $@)

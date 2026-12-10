@@ -16,10 +16,10 @@ cd "$MODDIR"
 
 if [ "$(which magisk)" ]; then
   for file in ../*; do
-    if [ -d "$file" ] && [ -d "$file/zygisk" ] && ! [ -f "$file/disable" ]; then
+    if [ -d "$file" ] && [ -d "$file/kc" ] && ! [ -f "$file/disable" ]; then
       if [ -f "$file/service.sh" ]; then
         cd "$file"
-        log -p i -t "zygisk-sh" "Manually trigger service.sh for $file"
+        log -p i -t "kc-sh" "Manually trigger service.sh for $file"
 
         # INFO: Don't propagate errexit
         set +e

@@ -11,10 +11,10 @@ cd "$MODDIR"
 
 if [ "$(which magisk)" ]; then
   for file in ../*; do
-    if [ -d "$file" ] && [ -d "$file/zygisk" ] && ! [ -f "$file/disable" ]; then
+    if [ -d "$file" ] && [ -d "$file/kc" ] && ! [ -f "$file/disable" ]; then
       if [ -f "$file/post-fs-data.sh" ]; then
         cd "$file"
-        log -p i -t "zygisk-sh" "Manually trigger post-fs-data.sh for $file"
+        log -p i -t "kc-sh" "Manually trigger post-fs-data.sh for $file"
 
         # INFO: Don't propagate errexit
         set +e
@@ -36,12 +36,12 @@ create_sys_perm() {
   chcon u:object_r:system_file:s0 $1
 }
 
-export TMP_PATH=/data/adb/.rezygisk
+export TMP_PATH=/data/adb/.kcore
 rm -rf "$TMP_PATH"
 
 create_sys_perm $TMP_PATH
 
-# INFO: We need to cleanup the module.prop to its default state before ReZygisk writes to it
+# INFO: We need to cleanup the module.prop to its default state before KCore writes to it
 #         so that it never duplicates the module status in there.
 cp "$MODDIR/module.prop.bak" "$MODDIR/module.prop"
 
@@ -58,11 +58,11 @@ else
 fi
 
 if [[ "$CPU_ABIS" == *"arm64-v8a"* || "$CPU_ABIS" == *"x86_64"* ]]; then
-  ./bin/zygisk-ptrace64 monitor &
+  ./bin/kc-ptrace64 monitor &
 else
   # INFO: Device is 32-bit only
 
-  ./bin/zygisk-ptrace32 monitor &
+  ./bin/kc-ptrace32 monitor &
 fi
 
 exit 0

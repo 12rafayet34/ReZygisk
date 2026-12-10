@@ -5,7 +5,7 @@
 
 #include <unistd.h>
 
-enum rezygiskd_actions {
+enum rekcored_actions {
   ZygoteInjected,
   GetProcessFlags,
   GetInfo,
@@ -29,7 +29,7 @@ enum root_impl {
   ROOT_IMPL_MAGISK
 };
 
-struct rezygisk_info {
+struct kcore_info {
   struct zygisk_modules modules;
   enum root_impl root_impl;
   pid_t pid;
@@ -41,32 +41,32 @@ enum mount_namespace_state {
   Mounted
 };
 
-#define TMP_PATH "/data/adb/.rezygisk"
+#define TMP_PATH "/data/adb/.kcore"
 
-static inline const char *rezygiskd_get_path() {
+static inline const char *rekcored_get_path() {
   return TMP_PATH;
 }
 
-bool rezygiskd_zygote_injected();
+bool rekcored_zygote_injected();
 
-uint32_t rezygiskd_get_process_flags(uid_t uid, const char *const process);
+uint32_t rekcored_get_process_flags(uid_t uid, const char *const process);
 
-void rezygiskd_get_info(struct rezygisk_info *info);
+void rekcored_get_info(struct kcore_info *info);
 
-void free_rezygisk_info(struct rezygisk_info *info);
+void free_kcore_info(struct kcore_info *info);
 
-bool rezygiskd_read_modules(struct zygisk_modules *modules);
+bool rekcored_read_modules(struct zygisk_modules *modules);
 
 void free_modules(struct zygisk_modules *modules);
 
-int rezygiskd_connect_companion(size_t index);
+int rekcored_connect_companion(size_t index);
 
-int rezygiskd_get_module_dir(size_t index);
+int rekcored_get_module_dir(size_t index);
 
-void rezygiskd_zygote_restart();
+void rekcored_zygote_restart();
 
-bool rezygiskd_update_mns(enum mount_namespace_state nms_state, char *buf, size_t buf_size);
+bool rekcored_update_mns(enum mount_namespace_state nms_state, char *buf, size_t buf_size);
 
-bool rezygiskd_remove_module(size_t index);
+bool rekcored_remove_module(size_t index);
 
 #endif /* DAEMON_H */

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Signing tool for ReZygisk module.
+Signing tool for KCore module.
 
 Implements module signing according to the following scheme:
   - machikado: per-architecture runtime file signatures
@@ -50,24 +50,24 @@ def sign_machikado(module_dir: str, sig_name: str, abi: str, is_64bit: bool, pri
   entries = []
 
   # INFO: The files where virtual = real
-  for fname in ["module.prop", "rezygisk.sh", "sepolicy.rule", "post-fs-data.sh", "service.sh", "uninstall.sh"]:
+  for fname in ["module.prop", "kcore.sh", "sepolicy.rule", "post-fs-data.sh", "service.sh", "uninstall.sh"]:
     vpath = root / fname
     entries.append((str(vpath), fname, str(vpath)))
 
-  # INFO: lib(64)/libzygisk.so -> lib/{abi}/libzygisk.so
-  vpath = root / path_suffix / "libzygisk.so"
-  rpath = root / "lib" / abi / "libzygisk.so"
-  entries.append((str(vpath), "libzygisk.so", str(rpath)))
+  # INFO: lib(64)/libkc.so -> lib/{abi}/libkc.so
+  vpath = root / path_suffix / "libkc.so"
+  rpath = root / "lib" / abi / "libkc.so"
+  entries.append((str(vpath), "libkc.so", str(rpath)))
 
-  # INFO: bin/zygisk-ptrace{32|64} -> lib/{abi}/libzygisk_ptrace.so
-  vpath = root / "bin" / f"zygisk-ptrace{arch_suffix}"
-  rpath = root / "lib" / abi / "libzygisk_ptrace.so"
-  entries.append((str(vpath), f"zygisk-ptrace{arch_suffix}", str(rpath)))
+  # INFO: bin/kc-ptrace{32|64} -> lib/{abi}/libkc_ptrace.so
+  vpath = root / "bin" / f"kc-ptrace{arch_suffix}"
+  rpath = root / "lib" / abi / "libkc_ptrace.so"
+  entries.append((str(vpath), f"kc-ptrace{arch_suffix}", str(rpath)))
 
-  # INFO: bin/zygiskd{32|64} -> bin/{abi}/zygiskd
-  vpath = root / "bin" / f"zygiskd{arch_suffix}"
-  rpath = root / "bin" / abi / "zygiskd"
-  entries.append((str(vpath), f"zygiskd{arch_suffix}", str(rpath)))
+  # INFO: bin/kcored{32|64} -> bin/{abi}/kcored
+  vpath = root / "bin" / f"kcored{arch_suffix}"
+  rpath = root / "bin" / abi / "kcored"
+  entries.append((str(vpath), f"kcored{arch_suffix}", str(rpath)))
 
   # INFO: Sort by virtual path
   entries.sort(key=lambda e: e[0].replace("\\", "/"))

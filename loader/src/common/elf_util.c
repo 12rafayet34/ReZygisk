@@ -9,7 +9,7 @@
 
 #include <unistd.h>
 
-#define LOG_TAG "zygisk-elfutil" LP_SELECT("32", "64")
+#define LOG_TAG "kc-elfutil" LP_SELECT("32", "64")
 
 #include "logging.h"
 
@@ -150,7 +150,7 @@ ElfImg *ElfImg_create(const char *elf, void *base) {
   }
 
   if (base) {
-    /* INFO: Due to the use in zygisk-ptracer, we need to allow pre-
+    /* INFO: Due to the use in kc-ptracer, we need to allow pre-
               fetched bases to be passed, as the linker (Android 7.1
               and below) is not loaded from dlopen, which makes it not
               be visible with dl_iterate_phdr.

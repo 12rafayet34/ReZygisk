@@ -1,5 +1,5 @@
 const developmentResponse = {
-  '/system/bin/cat /data/adb/.rezygisk/state.json': {
+  '/system/bin/cat /data/adb/.kcore/state.json': {
     errno: 0,
     stdout: `
       {
@@ -7,14 +7,14 @@ const developmentResponse = {
         "monitor": {
           "state": "0"
         },
-        "rezygiskd": {
+        "rekcored": {
           "64": {
             "state": 1,
-            "modules": ["immense_cool", "rezygisk_module"]
+            "modules": ["immense_cool", "kcore_module"]
           },
           "32": {
             "state": 1,
-            "modules": ["immense_cool", "rezygisk_module"]
+            "modules": ["immense_cool", "kcore_module"]
           }
         },
         "zygote": {
@@ -25,7 +25,7 @@ const developmentResponse = {
     `,
     stderr: ''
   },
-  'cat /data/adb/pmods/rezygisk/module.prop': {
+  'cat /data/adb/pmods/kcore/module.prop': {
     errno: 0,
     stdout: 'version=v1.0.0 (505-7e3db00-release)',
     stderr: ''
@@ -42,10 +42,10 @@ const developmentResponse = {
   },
   'module_lister': {
     errno: 0,
-    stdout: 'Really Cool Module\n\nSome ReZygisk Module',
+    stdout: 'Really Cool Module\n\nSome KCore Module',
     stderr: ''
   },
-  '/system/bin/ls /data/adb/pmods/rezygisk/webroot/lang': {
+  '/system/bin/ls /data/adb/pmods/kcore/webroot/lang': {
     errno: 0,
     stdout: 'ar_EG.json\nde_DE.json\nes_AR.json\nid_ID.json\nja_JP.json\npt_BR.json\ntr_TR.json\nvi_VN.json\nen_US.json\nes_MX.json\nit_IT.json\nko_KR.json\nru_RU.json\nuk_UA.json\nzh_CN.json',
     stderr: ''

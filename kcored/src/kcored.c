@@ -39,11 +39,11 @@ struct rzd_info_payload {
 } __attribute__((packed));
 
 #define PATH_MODULES_DIR "/data/adb/pmods"
-#define TMP_PATH "/data/adb/.rezygisk"
+#define TMP_PATH "/data/adb/.kcore"
 #define CONTROLLER_SOCKET TMP_PATH "/init_monitor"
 #define PATH_CP_NAME TMP_PATH "/" LP_SELECT("cp32.sock", "cp64.sock")
-#define ZYGISKD_FILE PATH_MODULES_DIR "/rezygisk/bin/zygiskd" LP_SELECT("32", "64")
-#define ZYGISKD_PATH "/data/adb/pmods/rezygisk/bin/zygiskd" LP_SELECT("32", "64")
+#define KCORED_FILE PATH_MODULES_DIR "/kcore/bin/kcored" LP_SELECT("32", "64")
+#define KCORED_PATH "/data/adb/pmods/kcore/bin/kcored" LP_SELECT("32", "64")
 
 #ifdef __aarch64__
   #define ARCH_STR "arm64-v8a"
@@ -75,11 +75,11 @@ static void load_modules(struct Context *restrict context) {
   struct dirent *entry;
   while ((entry = readdir(dir)) != NULL) {
     if (entry->d_type != DT_DIR) continue; /* INFO: Only directories */
-    if (strcmp(entry->d_name, ".") == 0 || strcmp(entry->d_name, "..") == 0 || strcmp(entry->d_name, "rezygisk") == 0) continue;
+    if (strcmp(entry->d_name, ".") == 0 || strcmp(entry->d_name, "..") == 0 || strcmp(entry->d_name, "kcore") == 0) continue;
 
     char *name = entry->d_name;
     char so_path[PATH_MAX];
-    snprintf(so_path, PATH_MAX, "/data/adb/pmods/%s/zygisk/" ARCH_STR ".so", name);
+    snprintf(so_path, PATH_MAX, "/data/adb/pmods/%s/kc/" ARCH_STR ".so", name);
 
     if (access(so_path, R_OK) == -1) continue;
 
@@ -270,7 +270,7 @@ static int spawn_companion(char *restrict argv[], char *restrict name, int lib_f
 
   char companion[] = "companion";
   char *eargv[] = { process_name, companion, companion_fd_str, NULL };
-  if (non_blocking_execv(ZYGISKD_PATH, eargv) == -1) {
+  if (non_blocking_execv(KCORED_PATH, eargv) == -1) {
     LOGE("Failed executing companion: %s", strerror(errno));
 
     close(companion_fd);
@@ -282,7 +282,7 @@ static int spawn_companion(char *restrict argv[], char *restrict name, int lib_f
 }
 
 /* WARNING: Dynamic memory based */
-void zygiskd_start(char *restrict argv[]) {
+void kcored_start(char *restrict argv[]) {
   /* INFO: When implementation is None or Multiple, it won't set the values
             for the context, causing it to have garbage values. In response
             to that, "= { 0 }" is used to ensure that the values are clean. */
@@ -523,7 +523,7 @@ void zygiskd_start(char *restrict argv[]) {
 
         for (size_t i = 0; i < clen; i++) {
           char lib_path[PATH_MAX];
-          snprintf(lib_path, PATH_MAX, "/data/adb/pmods/%s/zygisk/" ARCH_STR ".so", context.modules[i].name);
+          snprintf(lib_path, PATH_MAX, "/data/adb/pmods/%s/kc/" ARCH_STR ".so", context.modules[i].name);
 
           if (write_string(client_fd, lib_path) == -1) {
             LOGE("Failed writing module path.");

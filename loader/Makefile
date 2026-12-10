@@ -41,10 +41,10 @@ PLTI_LIB = $(BUILD_DIR)/obj/$(BUILD_TYPE)/plti/$(ARCH)/libplti.a
 CSOLOADER_LIB = $(BUILD_DIR)/obj/$(BUILD_TYPE)/csoloader/$(ARCH)/libcsoloader.a
 
 LIBCOMMON = $(OBJ_DIR)/libcommon.a
-LIBZYGISK = $(OBJ_DIR)/libzygisk.so
-LIBPTRACE = $(OBJ_DIR)/libzygisk_ptrace.so
-LIBZYGISK_STRIPPED = $(OBJ_DIR)/stripped/libzygisk.so
-LIBPTRACE_STRIPPED = $(OBJ_DIR)/stripped/libzygisk_ptrace.so
+LIBKC = $(OBJ_DIR)/libkc.so
+LIBPTRACE = $(OBJ_DIR)/libkc_ptrace.so
+LIBKC_STRIPPED = $(OBJ_DIR)/stripped/libkc.so
+LIBPTRACE_STRIPPED = $(OBJ_DIR)/stripped/libkc_ptrace.so
 
 PLTI_DIR = src/external/plti
 CSOLOADER_DIR = src/external/csoloader
@@ -62,7 +62,7 @@ all:
 	@mkdir -p $(OBJ_ROOT)
 	@touch $(OBJ_ROOT)/.done
 
-arch: $(LIBZYGISK_STRIPPED) $(LIBPTRACE_STRIPPED)
+arch: $(LIBKC_STRIPPED) $(LIBPTRACE_STRIPPED)
 
 clean:
 	rm -rf $(BUILD_DIR)/obj/$(BUILD_TYPE)/loader
@@ -100,9 +100,9 @@ $(LIBCOMMON): $(COMMON_OBJS)
 	@mkdir -p $(dir $@)
 	$(AR) rcs $@ $^
 
-$(LIBZYGISK): $(INJECTOR_OBJS) $(LIBCOMMON) $(PLTI_LIB) $(CSOLOADER_LIB)
+$(LIBKC): $(INJECTOR_OBJS) $(LIBCOMMON) $(PLTI_LIB) $(CSOLOADER_LIB)
 	@mkdir -p $(dir $@)
-	$(CC_ARCH) -fPIC -shared -Wl,-soname,libzygisk.so                            \
+	$(CC_ARCH) -fPIC -shared -Wl,-soname,libkc.so                            \
 		$(COMMON_LDFLAGS) $(TYPE_LDFLAGS) -Wl,--wrap=free -Wl,--wrap=realloc     \
 		-nostartfiles $(INJECTOR_OBJS) $(LIBCOMMON) $(PLTI_LIB) $(CSOLOADER_LIB) \
 		-llog -lm -o $@
@@ -112,7 +112,7 @@ $(LIBPTRACE): $(PTRACER_OBJS) $(LIBCOMMON)
 	$(CC_ARCH) $(COMMON_LDFLAGS) $(TYPE_LDFLAGS) \
 		$(PTRACER_OBJS) $(LIBCOMMON) -llog -lm -o $@
 
-$(LIBZYGISK_STRIPPED): $(LIBZYGISK)
+$(LIBKC_STRIPPED): $(LIBKC)
 	@mkdir -p $(dir $@)
 	cp $< $@
 	$(STRIP) --strip-all $@

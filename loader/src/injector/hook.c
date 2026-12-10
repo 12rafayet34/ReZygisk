@@ -136,7 +136,7 @@ static size_t plt_hook_list_count = 0;
 static struct jni_hook_entry *jni_hook_list = NULL;
 static size_t jni_hook_list_count = 0;
 
-struct rezygisk_module *zygisk_modules = NULL;
+struct kcore_module *zygisk_modules = NULL;
 size_t zygisk_module_length = 0;
 
 static bool should_unmap_zygisk = false;
@@ -195,7 +195,7 @@ static void jni_hook_list_add(const char *class_name, JNINativeMethod *methods, 
 
 static bool update_mnt_ns(enum mount_namespace_state mns_state, bool dry_run) {
   char ns_path[PATH_MAX];
-  if (!rezygiskd_update_mns(mns_state, ns_path, sizeof(ns_path))) {
+  if (!rekcored_update_mns(mns_state, ns_path, sizeof(ns_path))) {
     PLOGE("Failed to update mount namespace");
 
     return false;
@@ -234,10 +234,10 @@ static bool update_mnt_ns(enum mount_namespace_state mns_state, bool dry_run) {
   ret (*old_##func)(__VA_ARGS__);     \
   ret new_##func(__VA_ARGS__)
 
-/* INFO: ReZygisk already performs a fork in zygisk_context::fork_pre, because of that,
+/* INFO: KCore already performs a fork in zygisk_context::fork_pre, because of that,
            we avoid duplicate fork in nativeForkAndSpecialize and nativeForkSystemServer
            by caching the pid in fork_pre function and only performing fork if the pid
-           is non-0, or in other words, if we (libzygisk.so) already forked.
+           is non-0, or in other words, if we (libkc.so) already forked.
 */
 DCL_HOOK_FUNC(int, fork) {
   return (g_ctx && g_ctx->pid >= 0) ? g_ctx->pid : old_fork();
@@ -344,7 +344,7 @@ DCL_HOOK_FUNC(int, pthread_attr_setstacksize, void *target, size_t size) {
     csoloader_deinit();
 
     if (!should_unmap_zygisk) {
-      LOGW("Failed to unmap libzygisk.so, skipping munmap");
+      LOGW("Failed to unmap libkc.so, skipping munmap");
 
       enable_unloader = false;
 
@@ -356,14 +356,14 @@ DCL_HOOK_FUNC(int, pthread_attr_setstacksize, void *target, size_t size) {
       return res;
     }
 
-    /* INFO: Modules might use libzygisk.so after postAppSpecialize. We can only
+    /* INFO: Modules might use libkc.so after postAppSpecialize. We can only
                free it when we are really before our unmap. */
     free(zygisk_modules);
     zygisk_modules = NULL;
 
     plti_deinit(&plti_ctx);
 
-    LOGD("unmap libzygisk.so loaded at %p with size %zu", start_addr, block_size);
+    LOGD("unmap libkc.so loaded at %p with size %zu", start_addr, block_size);
 
     [[clang::musttail]] return munmap(start_addr, block_size);
   }
@@ -478,7 +478,7 @@ void hook_jni_methods(JNIEnv *env, const char *clz, JNINativeMethod *methods, in
 /* INFO: JNI method hook definitions */
 #include "jni_hooks.h"
 
-/* INFO: Collect candidate libraries across Bionic, ReZygisk, and loaded modules without procfs */
+/* INFO: Collect candidate libraries across Bionic, KCore, and loaded modules without procfs */
 static int collect_dl_libs(struct dl_phdr_info *info, size_t size, void *data) {
   (void) size;
 
@@ -547,7 +547,7 @@ static struct maps_info *get_loaded_libraries(void) {
   /* INFO: 1.: Libraries loaded by system linker */
   dl_iterate_phdr(collect_dl_libs, maps);
 
-  /* INFO: 2.: ReZygisk itself (loaded via RCSOLoader) */
+  /* INFO: 2.: KCore itself (loaded via RCSOLoader) */
   if (start_addr && block_size > 0 && self_dev) {
     struct map_entry *new_maps = realloc(maps->maps, (maps->length + 1) * sizeof(struct map_entry));
     if (!new_maps) {
@@ -567,10 +567,10 @@ static struct maps_info *get_loaded_libraries(void) {
       .inode = self_ino,
       .perms = PROT_READ,
       .is_private = true,
-      .path = strdup("/data/adb/pmods/rezygisk/lib" LP_SELECT("", "64") "/libzygisk.so")
+      .path = strdup("/data/adb/pmods/kcore/lib" LP_SELECT("", "64") "/libkc.so")
     };
     if (!maps->maps[maps->length - 1].path) {
-      LOGE("Failed to duplicate path for ReZygisk");
+      LOGE("Failed to duplicate path for KCore");
 
       free_maps(maps);
 
@@ -580,7 +580,7 @@ static struct maps_info *get_loaded_libraries(void) {
 
   /* INFO: 3.: Zygisk modules loaded via CSOLoader */
   for (size_t i = 0; i < zygisk_module_length; i++) {
-    struct rezygisk_module *map = &zygisk_modules[i];
+    struct kcore_module *map = &zygisk_modules[i];
     if (!map->lib.lib_path || !map->lib.img || !map->lib.img->header) continue;
 
     struct map_entry *new_maps = realloc(maps->maps, (maps->length + 1) * sizeof(struct map_entry));
@@ -683,7 +683,7 @@ static void initialize_jni_hook(void) {
   can_hook_jni = true;
   do_hook_zygote(env);
 
-  /* INFO: ART leaks through libc strings from ReZygisk. We immediately
+  /* INFO: ART leaks through libc strings from KCore. We immediately
              clear them here. */
   registers_clear();
 }
@@ -905,10 +905,10 @@ static int api_connect_companion(void *id) {
     return -1;
   }
 
-  return rezygiskd_connect_companion(DECODE_ID(id));
+  return rekcored_connect_companion(DECODE_ID(id));
 }
 
-static void api_set_option(void *id, enum rezygisk_options opt) {
+static void api_set_option(void *id, enum kcore_options opt) {
   if (!g_ctx) return;
 
   if ((size_t)id < RZID_MAGIC || (size_t)id >= RZID_MAGIC + zygisk_module_length) {
@@ -924,7 +924,7 @@ static void api_set_option(void *id, enum rezygisk_options opt) {
       break;
     }
     case DLCLOSE_MODULE_LIBRARY: {
-      struct rezygisk_module *m_lib = &zygisk_modules[DECODE_ID(id)];
+      struct kcore_module *m_lib = &zygisk_modules[DECODE_ID(id)];
       m_lib->unload = true;
 
       break;
@@ -941,7 +941,7 @@ static int api_get_module_dir(void *id) {
     return -1;
   }
 
-  return rezygiskd_get_module_dir(DECODE_ID(id));
+  return rekcored_get_module_dir(DECODE_ID(id));
 }
 
 static uint32_t api_get_flags(void) {
@@ -950,12 +950,12 @@ static uint32_t api_get_flags(void) {
   return (g_ctx->info_flags & ~PRIVATE_MASK);
 }
 
-bool rezygisk_module_register(struct rezygisk_api *api, struct rezygisk_abi const *target_module) {
-  if (!g_ctx || !api || !target_module || target_module->api_version > REZYGISK_API_VERSION) return false;
+bool kcore_module_register(struct kcore_api *api, struct kcore_abi const *target_module) {
+  if (!g_ctx || !api || !target_module || target_module->api_version > KCORE_API_VERSION) return false;
 
   LOGD("Registering module with API version %ld", target_module->api_version);
 
-  struct rezygisk_module *m = &zygisk_modules[DECODE_ID(api->impl)];
+  struct kcore_module *m = &zygisk_modules[DECODE_ID(api->impl)];
   m->abi = *target_module;
   m->api = *api;
 
@@ -1104,13 +1104,13 @@ static void rz_fork_post(struct zygisk_context *ctx __attribute__((unused))) {
 
 static bool load_modules_only(void) {
   struct zygisk_modules ms;
-  if (!rezygiskd_read_modules(&ms)) {
-    LOGE("Failed to read modules from ReZygiskd");
+  if (!rekcored_read_modules(&ms)) {
+    LOGE("Failed to read modules from KCored");
 
     return false;
   }
 
-  zygisk_modules = (struct rezygisk_module *)malloc(ms.modules_count * sizeof(struct rezygisk_module));
+  zygisk_modules = (struct kcore_module *)malloc(ms.modules_count * sizeof(struct kcore_module));
   if (!zygisk_modules) {
     LOGE("Failed to allocate memory for modules");
 
@@ -1126,11 +1126,11 @@ static bool load_modules_only(void) {
       LOGE("Failed to load module [%s]", lib_path);
 
       /* INFO: In case a module failed to load, update the list of available modules
-           in ReZygiskd to avoid a mismatch between the loaded modules in ReZygisk
-           Zygote library and the available modules in ReZygiskd. */
-      /* TODO: Update the list of modules for ReZygisk monitor, so that it can update
+           in KCored to avoid a mismatch between the loaded modules in KCore
+           Zygote library and the available modules in KCored. */
+      /* TODO: Update the list of modules for KCore monitor, so that it can update
                  for WebUI. That is simply cosmetic, though. */
-      rezygiskd_remove_module(i);
+      rekcored_remove_module(i);
 
       continue;
     }
@@ -1141,7 +1141,7 @@ static bool load_modules_only(void) {
 
       csoloader_unload(&zygisk_modules[zygisk_module_length].lib);
 
-      rezygiskd_remove_module(i);
+      rekcored_remove_module(i);
 
       continue;
     }
@@ -1155,12 +1155,12 @@ static bool load_modules_only(void) {
 
       csoloader_unload(&zygisk_modules[zygisk_module_length].lib);
 
-      rezygiskd_remove_module(i);
+      rekcored_remove_module(i);
 
       continue;
     }
 
-    zygisk_modules[zygisk_module_length].api.register_module = rezygisk_module_register;
+    zygisk_modules[zygisk_module_length].api.register_module = kcore_module_register;
     zygisk_modules[zygisk_module_length].api.impl = ENCODE_ID((void *)zygisk_module_length);
     zygisk_modules[zygisk_module_length].zygisk_module_entry = (void (*)(void *, void *))entry;
 
@@ -1189,7 +1189,7 @@ static void rz_run_modules_post(struct zygisk_context *ctx) {
 
   size_t modules_unloaded = 0;
   for (size_t i = 0; i < zygisk_module_length; i++) {
-    struct rezygisk_module *m = &zygisk_modules[i];
+    struct kcore_module *m = &zygisk_modules[i];
 
     if (FLAG_GET(ctx, APP_SPECIALIZE)) rz_module_call_post_app_specialize(m, ctx->args.app);
     else if (FLAG_GET(ctx, SERVER_FORK_AND_SPECIALIZE)) rz_module_call_post_server_specialize(m, ctx->args.server);
@@ -1220,7 +1220,7 @@ static void rz_app_specialize_pre(struct zygisk_context *ctx) {
 
   /* INFO: Isolated services have different UIDs than the main apps. Because
               numerous root implementations base themselves in the UID of the
-              app, we need to ensure that the UID sent to ReZygiskd to search
+              app, we need to ensure that the UID sent to KCored to search
               is the app's and not the isolated service, or else it will be
               able to bypass DenyList.
 
@@ -1258,7 +1258,7 @@ static void rz_app_specialize_pre(struct zygisk_context *ctx) {
     (*ctx->env)->ReleaseStringUTFChars(ctx->env, *ctx->args.app->app_data_dir, data_dir);
   }
 
-  ctx->info_flags = rezygiskd_get_process_flags(uid, ctx->process);
+  ctx->info_flags = rekcored_get_process_flags(uid, ctx->process);
   /* INFO: To ensure we are really using a clean mount namespace, we use
               the first process it as reference for clean mount namespace,
               before it even does something, so that it will be clean yet
@@ -1532,7 +1532,7 @@ static void hook_unloader(void) {
     LOGE("Failed to load modules in hook_unloader");
   }
 
-  LOGD("ReZygisk unloader hooked successfully");
+  LOGD("KCore unloader hooked successfully");
 }
 
 static void unhook_functions(void) {

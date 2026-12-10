@@ -20,7 +20,7 @@ export function setDark(chooseSet) {
 }
 
 function setData(mode) {
-  localStorage.setItem('/ReZygisk/theme', mode)
+  localStorage.setItem('/KCore/theme', mode)
 
   return mode
 }

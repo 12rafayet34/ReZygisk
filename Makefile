@@ -21,14 +21,14 @@ else
 endif
 
 LOADER_DONE = $(OBJ_DIR)/loader/.done
-ZYGISKD_DONE = $(OBJ_DIR)/zygiskd/.done
+KCORED_DONE = $(OBJ_DIR)/kcored/.done
 MODULE_DONE = $(BUILD_DIR)/module-$(BUILD_TYPE).done
 
 LOADER_INPUTS = common.mk loader/Makefile \
         $(shell find loader/src -type f | sort)
 
-ZYGISKD_INPUTS = common.mk zygiskd/Makefile \
-        $(shell find zygiskd/src -type f | sort)
+KCORED_INPUTS = common.mk kcored/Makefile \
+        $(shell find kcored/src -type f | sort)
 
 MODULE_INPUTS = scripts/sign.py \
         $(shell find module/src -type f | sort) \
@@ -55,12 +55,12 @@ $(LOADER_DONE): $(LOADER_INPUTS)
 	@mkdir -p $(dir $@)
 	@touch $@
 
-$(ZYGISKD_DONE): $(ZYGISKD_INPUTS)
-	$(MAKE) -C zygiskd BUILD_TYPE=$(BUILD_TYPE) BUILD_DIR=$(BUILD_DIR) ZKSU_VERSION=$(ZKSU_VERSION)
+$(KCORED_DONE): $(KCORED_INPUTS)
+	$(MAKE) -C kcored BUILD_TYPE=$(BUILD_TYPE) BUILD_DIR=$(BUILD_DIR) ZKSU_VERSION=$(ZKSU_VERSION)
 	@mkdir -p $(dir $@)
 	@touch $@
 
-$(MODULE_DONE): $(LOADER_DONE) $(ZYGISKD_DONE) $(MODULE_INPUTS)
+$(MODULE_DONE): $(LOADER_DONE) $(KCORED_DONE) $(MODULE_INPUTS)
 
 	@rm -rf $(MODULE_OUT)
 	@mkdir -p $(MODULE_OUT)/META-INF/com/google/android
@@ -72,7 +72,7 @@ $(MODULE_DONE): $(LOADER_DONE) $(ZYGISKD_DONE) $(MODULE_INPUTS)
 
 
 	@echo "Copying module files..."
-	@cp module/src/verify.sh module/src/sepolicy.rule module/src/rezygisk.sh $(MODULE_OUT)/
+	@cp module/src/verify.sh module/src/sepolicy.rule module/src/kcore.sh $(MODULE_OUT)/
 
 	@echo "Customizing module.prop..."
 	@sed -e 's/$${moduleId}/$(MODULE_ID)/g'                                             \
@@ -94,9 +94,9 @@ $(MODULE_DONE): $(LOADER_DONE) $(ZYGISKD_DONE) $(MODULE_INPUTS)
 	@echo "Copying binaries..."
 	@for arch in $(ARCHS); do                                                                                  \
 		mkdir -p $(MODULE_OUT)/bin/$$arch $(MODULE_OUT)/lib/$$arch;                                            \
-		cp $(OBJ_DIR)/zygiskd/$$arch/zygiskd $(MODULE_OUT)/bin/$$arch/zygiskd;                                 \
-		cp $(OBJ_DIR)/loader/$$arch/stripped/libzygisk.so $(MODULE_OUT)/lib/$$arch/libzygisk.so;               \
-		cp $(OBJ_DIR)/loader/$$arch/stripped/libzygisk_ptrace.so $(MODULE_OUT)/lib/$$arch/libzygisk_ptrace.so; \
+		cp $(OBJ_DIR)/kcored/$$arch/kcored $(MODULE_OUT)/bin/$$arch/kcored;                                 \
+		cp $(OBJ_DIR)/loader/$$arch/stripped/libkc.so $(MODULE_OUT)/lib/$$arch/libkc.so;               \
+		cp $(OBJ_DIR)/loader/$$arch/stripped/libkc_ptrace.so $(MODULE_OUT)/lib/$$arch/libkc_ptrace.so; \
 	done
 
 	@echo "Copying webroot..."
@@ -140,12 +140,12 @@ installAPatchAndReboot: installAPatch
 
 analyzer:
 	$(MAKE) -C loader clean BUILD_TYPE=debug BUILD_DIR=$(BUILD_DIR)
-	$(MAKE) -C zygiskd clean BUILD_TYPE=debug BUILD_DIR=$(BUILD_DIR)
-	@rm -f $(BUILD_DIR)/module-debug.done $(BUILD_DIR)/obj/debug/loader/.done $(BUILD_DIR)/obj/debug/zygiskd/.done
+	$(MAKE) -C kcored clean BUILD_TYPE=debug BUILD_DIR=$(BUILD_DIR)
+	@rm -f $(BUILD_DIR)/module-debug.done $(BUILD_DIR)/obj/debug/loader/.done $(BUILD_DIR)/obj/debug/kcored/.done
 	@$(MAKE) -k BUILD_TYPE=debug ARCH=arm64-v8a ARCHS="arm64-v8a" build \
 		CC='$(TOOLCHAIN)/bin/clang --analyze -Wno-unused-command-line-argument -Xanalyzer -analyzer-output=text'
 
 clean:
 	rm -rf $(BUILD_DIR)
 	$(MAKE) -C loader clean BUILD_DIR=$(BUILD_DIR)
-	$(MAKE) -C zygiskd clean BUILD_DIR=$(BUILD_DIR)
+	$(MAKE) -C kcored clean BUILD_DIR=$(BUILD_DIR)

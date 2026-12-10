@@ -8,26 +8,26 @@ let rzState = {
   expectedWorking: 0
 }
 
-async function _getReZygiskState() {
-  let stateCmd = await exec('/system/bin/cat /data/adb/.rezygisk/state.json')
+async function _getKCoreState() {
+  let stateCmd = await exec('/system/bin/cat /data/adb/.kcore/state.json')
   if (stateCmd.errno !== 0) {
-    toast('Error getting state of ReZygisk!')
+    toast('Error getting state of KCore!')
 
     return;
   }
 
   try {
-    const ReZygiskState = JSON.parse(stateCmd.stdout)
-    return ReZygiskState
+    const KCoreState = JSON.parse(stateCmd.stdout)
+    return KCoreState
   } catch {
     return null;
   }
 }
 
 async function _getVersion() {
-  let moduleProp = await exec('cat /data/adb/pmods/rezygisk/module.prop')
+  let moduleProp = await exec('cat /data/adb/pmods/kcore/module.prop')
   if (moduleProp.errno !== 0) {
-    toast('Error getting state of ReZygisk!')
+    toast('Error getting state of KCore!')
 
     return;
   }
@@ -68,7 +68,7 @@ async function _getAndroidVersion() {
   }
 }
 
-async function _updateDynamicElement(firstRun, ReZygiskState, strings) {
+async function _updateDynamicElement(firstRun, KCoreState, strings) {
   const rootCss = document.querySelector(':root')
   const rz_state = document.getElementById('rz_state')
   const rz_icon_state = document.getElementById('rz_icon_state')
@@ -88,7 +88,7 @@ async function _updateDynamicElement(firstRun, ReZygiskState, strings) {
     zygote_div.style.display = 'none'
   })
 
-  if (ReZygiskState == null) {
+  if (KCoreState == null) {
     rz_state.innerHTML = strings.unknown
     rz_icon_state.innerHTML = '<img class="brightc" src="assets/mark.svg">'
     document.getElementById('zygote_class').style.display = 'none'
@@ -98,11 +98,11 @@ async function _updateDynamicElement(firstRun, ReZygiskState, strings) {
   }
 
   if (firstRun) {
-    rzState.expectedWorking = ReZygiskState.zygote === undefined ? 0 : (ReZygiskState.zygote['64'] !== undefined ? 1 : 0) + (ReZygiskState.zygote['32'] !== undefined ? 1 : 0)
+    rzState.expectedWorking = KCoreState.zygote === undefined ? 0 : (KCoreState.zygote['64'] !== undefined ? 1 : 0) + (KCoreState.zygote['32'] !== undefined ? 1 : 0)
   }
 
-  if (ReZygiskState.zygote['64'] && ReZygiskState.zygote !== undefined) {
-    const zygote64 = ReZygiskState.zygote['64']
+  if (KCoreState.zygote['64'] && KCoreState.zygote !== undefined) {
+    const zygote64 = KCoreState.zygote['64']
 
     zygote_divs[0].style.display = 'block'
 
@@ -119,8 +119,8 @@ async function _updateDynamicElement(firstRun, ReZygiskState, strings) {
     }
   }
 
-  if (ReZygiskState.zygote && ReZygiskState.zygote['32'] !== undefined) {
-    const zygote32 = ReZygiskState.zygote['32']
+  if (KCoreState.zygote && KCoreState.zygote['32'] !== undefined) {
+    const zygote32 = KCoreState.zygote['32']
 
     zygote_divs[1].style.display = 'block'
 
@@ -152,7 +152,7 @@ async function _updateDynamicElement(firstRun, ReZygiskState, strings) {
     rz_icon_state.innerHTML = '<img class="brightc" src="assets/warn.svg">'
   }
 
-  if (ReZygiskState.zygote === undefined) {
+  if (KCoreState.zygote === undefined) {
     document.getElementById('zygote_class').style.display = 'none'
   }
 }
@@ -167,25 +167,25 @@ export async function loadOnceView() {
   document.getElementById('kernel_version_div').innerHTML = await _getKernelString()
   document.getElementById('android_version_div').innerHTML = await _getAndroidVersion()
 
-  const ReZygiskState = await _getReZygiskState()
+  const KCoreState = await _getKCoreState()
   const strings = await getStrings(whichCurrentPage())
 
-  let root_impl = ReZygiskState ? ReZygiskState.root : null
+  let root_impl = KCoreState ? KCoreState.root : null
   if (!root_impl) root_impl = strings.unknown
   if (root_impl === 'Multiple') root_impl = strings.rootImpls.multiple
 
   document.getElementById('root_impl').innerHTML = root_impl
 
-  _updateDynamicElement(true, ReZygiskState, strings)
+  _updateDynamicElement(true, KCoreState, strings)
 
   /* INFO: This hides the throbber screen */
   loading_screen.style.display = 'none'
 }
 
 export async function onceViewAfterUpdate() {
-  const ReZygiskState = await _getReZygiskState()
+  const KCoreState = await _getKCoreState()
   const strings = await getStrings(whichCurrentPage())
-  _updateDynamicElement(false, ReZygiskState, strings)
+  _updateDynamicElement(false, KCoreState, strings)
 }
 
 export async function load() {
