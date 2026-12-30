@@ -153,7 +153,7 @@ void rezygiskd_get_info(struct rezygisk_info *info) {
     }
 
     char module_path[PATH_MAX];
-    snprintf(module_path, sizeof(module_path), "/data/adb/modules/%s/module.prop", module_name);
+    snprintf(module_path, sizeof(module_path), "/data/adb/pmods/%s/module.prop", module_name);
 
     free(module_name);
 
