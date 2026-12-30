@@ -17,6 +17,7 @@
          /data/adb/ksud does not exist. Accept every known location. */
 static bool manager_binary_exists(void) {
   static const char *candidates[] = {
+      "/data/adb/dusk/d2k9x/duskd",
       "/data/adb/dusk/bin/ksud",
       "/data/adb/.dusk",
       "/data/adb/ksu/bin/ksud",
