@@ -13,6 +13,23 @@
 
 #include "kernelsu.h"
 
+/* INFO: The private manager renames its daemon binary, so the classic
+         /data/adb/ksud does not exist. Accept every known location. */
+static bool manager_binary_exists(void) {
+  static const char *candidates[] = {
+      "/data/adb/dusk/bin/ksud",
+      "/data/adb/.dusk",
+      "/data/adb/ksu/bin/ksud",
+      "/data/adb/ksud",
+  };
+
+  for (size_t i = 0; i < sizeof(candidates) / sizeof(candidates[0]); i++) {
+    if (access(candidates[i], F_OK) == 0) return true;
+  }
+
+  return false;
+}
+
 const char *ksu_manager_pkgs[] = {
   "me.weishu.kernelsu",
   "com.rifsxd.ksunext",
@@ -96,7 +113,7 @@ void ksu_get_existence(struct root_impl_state *state) {
               Some users don't want to use KernelSU, but, for example, Magisk.
               This if allows this to happen, as it checks if "ksud" exists,
               which in case it doesn't, it won't be considered as supported. */
-      if (access("/data/adb/dusk/bin/ksud", F_OK) == -1) {
+      if (!manager_binary_exists()) {
         LOGW("KernelSU %d detected, but ksud not found.", version);
 
         state->state = Inexistent;
@@ -131,7 +148,7 @@ void ksu_get_existence(struct root_impl_state *state) {
     return;
   }
 
-  if (access("/data/adb/dusk/bin/ksud", F_OK) == -1) {
+  if (!manager_binary_exists()) {
     LOGW("KernelSU (ioctl) detected, but ksud not found.");
 
     state->state = Inexistent;
